@@ -8,7 +8,7 @@ namespace FlappyBird
     /// </summary>
     public class GameRenderer
     {
-        private const float StripeWidth = 24f; // Zemin desenindeki şerit genişliği
+        private const float StripeWidth = GameEngine.GroundTileWidth / 2f; // Zemin desenindeki şerit genişliği
 
         private readonly Font _scoreFont = new Font("Segoe UI", 36f, FontStyle.Bold);
         private readonly Font _messageFont = new Font("Segoe UI", 16f, FontStyle.Bold);
@@ -69,7 +69,8 @@ namespace FlappyBird
             g.FillRectangle(dirt, 0f, y, GameEngine.FieldWidth, GameEngine.GroundHeight);
             g.FillRectangle(grass, 0f, y, GameEngine.FieldWidth, 14f);
 
-            for (float x = -offset; x < GameEngine.FieldWidth; x += StripeWidth * 2f)
+            // Bir desen = 1 koyu şerit + 1 boşluk = GroundTileWidth.
+            for (float x = -offset; x < GameEngine.FieldWidth; x += GameEngine.GroundTileWidth)
                 g.FillRectangle(stripe, x, y, StripeWidth, 14f);
 
             g.DrawLine(Pens.DarkOliveGreen, 0f, y, GameEngine.FieldWidth, y);

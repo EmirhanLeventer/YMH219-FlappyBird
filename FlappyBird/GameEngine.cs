@@ -12,6 +12,9 @@ namespace FlappyBird
         public const int GroundHeight = 80;
         public const float GroundY = FieldHeight - GroundHeight;
 
+        /// <summary>Zemin deseninin kendini tekrar ettiği genişlik (piksel).</summary>
+        public const float GroundTileWidth = 48f;
+
         // Boru ayarları.
         private const int PipeCount = 3;            // Ekranda dönen boru sayısı (föy: en az 2)
         private const float PipeSpacing = 240f;     // İki boru arasındaki yatay mesafe
@@ -100,7 +103,8 @@ namespace FlappyBird
             MovePipes(deltaSeconds);
             UpdateScore();
 
-            GroundOffset = (GroundOffset + Speed * deltaSeconds) % 24f;
+            // Zemin deseni borularla aynı hızda kayar; desen genişliğine gelince başa sarar.
+            GroundOffset = (GroundOffset + Speed * deltaSeconds) % GroundTileWidth;
 
             if (CheckCollision())
                 ChangeState(GameState.GameOver);
