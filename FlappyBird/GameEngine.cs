@@ -125,12 +125,14 @@ namespace FlappyBird
             }
         }
 
-        /// <summary>Kuşun tamamen geçtiği her boru için skoru bir artırır.</summary>
+        /// <summary>Kuşun ortası bir borunun ortasını geçtiğinde skoru bir artırır.</summary>
         private void UpdateScore()
         {
+            float birdCenterX = Bird.X + Bird.Width / 2f;
+
             foreach (var pipe in _pipes)
             {
-                if (!pipe.Passed && pipe.Right < Bird.X)
+                if (!pipe.Passed && pipe.CenterX < birdCenterX)
                 {
                     pipe.MarkPassed();
                     Score++;

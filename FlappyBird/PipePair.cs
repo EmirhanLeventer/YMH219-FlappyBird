@@ -29,6 +29,9 @@ namespace FlappyBird
 
         public float Right => X + Width;
 
+        /// <summary>Borunun yatay orta noktası (skor bu çizgi geçilince artar).</summary>
+        public float CenterX => X + Width / 2f;
+
         /// <summary>Borunun tamamı ekranın solundan dışarı çıktı mı?</summary>
         public bool IsOffScreen => Right < 0f;
 
