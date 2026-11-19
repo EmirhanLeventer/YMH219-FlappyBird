@@ -8,10 +8,6 @@ namespace FlappyBird
     {
         public const float Width = 70f;
 
-        /// <summary>Borunun ağız kısmının (kapak) yüksekliği ve yanlara taşma miktarı.</summary>
-        private const float CapHeight = 22f;
-        private const float CapOverhang = 4f;
-
         /// <summary>Alt borunun bittiği yer (zeminin üst kenarı).</summary>
         private readonly float _groundY;
 
@@ -77,31 +73,6 @@ namespace FlappyBird
         public bool CollidesWith(RectangleF rect)
         {
             return rect.IntersectsWith(TopRect) || rect.IntersectsWith(BottomRect);
-        }
-
-        public void Draw(Graphics g)
-        {
-            using var body = new SolidBrush(Color.FromArgb(90, 180, 60));
-            using var cap = new SolidBrush(Color.FromArgb(70, 150, 45));
-            using var outline = new Pen(Color.FromArgb(40, 90, 25), 2f);
-
-            DrawPipe(g, TopRect, body, cap, outline, capAtBottom: true);
-            DrawPipe(g, BottomRect, body, cap, outline, capAtBottom: false);
-        }
-
-        /// <summary>Tek bir boruyu gövde + ağız (kapak) olarak çizer.</summary>
-        private static void DrawPipe(Graphics g, RectangleF rect, Brush body, Brush cap, Pen outline, bool capAtBottom)
-        {
-            if (rect.Height <= 0f)
-                return;
-
-            g.FillRectangle(body, rect);
-            g.DrawRectangle(outline, rect.X, rect.Y, rect.Width, rect.Height);
-
-            float capY = capAtBottom ? rect.Bottom - CapHeight : rect.Top;
-            var capRect = new RectangleF(rect.X - CapOverhang, capY, rect.Width + CapOverhang * 2f, CapHeight);
-            g.FillRectangle(cap, capRect);
-            g.DrawRectangle(outline, capRect.X, capRect.Y, capRect.Width, capRect.Height);
         }
     }
 }

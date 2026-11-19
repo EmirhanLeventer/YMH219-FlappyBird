@@ -76,45 +76,5 @@ namespace FlappyBird
             Y = groundY - Height;
             VelocityY = 0f;
         }
-
-        /// <summary>Kuşu çizer. Hıza göre burnunu yukarı/aşağı eğer.</summary>
-        public void Draw(Graphics g)
-        {
-            // Hız -450..700 aralığında, açı yaklaşık -25..+60 derece olacak şekilde ölçeklenir.
-            float angle = Math.Clamp(VelocityY / 10f, -25f, 60f);
-
-            var state = g.Save();
-            g.TranslateTransform(X + Width / 2f, Y + Height / 2f); // kuşun merkezine taşı
-            g.RotateTransform(angle);
-
-            float left = -Width / 2f;
-            float top = -Height / 2f;
-
-            using (var body = new SolidBrush(Color.Gold))
-            using (var outline = new Pen(Color.FromArgb(120, 80, 0), 2f))
-            {
-                g.FillEllipse(body, left, top, Width, Height);
-                g.DrawEllipse(outline, left, top, Width, Height);
-            }
-
-            // Kanat
-            using (var wing = new SolidBrush(Color.Khaki))
-                g.FillEllipse(wing, left + 4f, top + 10f, 14f, 9f);
-
-            // Göz
-            g.FillEllipse(Brushes.White, left + 20f, top + 3f, 10f, 10f);
-            g.FillEllipse(Brushes.Black, left + 25f, top + 6f, 4f, 4f);
-
-            // Gaga
-            PointF[] beak =
-            {
-                new PointF(left + Width - 4f, top + 11f),
-                new PointF(left + Width + 8f, top + 14f),
-                new PointF(left + Width - 4f, top + 18f)
-            };
-            g.FillPolygon(Brushes.OrangeRed, beak);
-
-            g.Restore(state);
-        }
     }
 }

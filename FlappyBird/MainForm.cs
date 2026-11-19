@@ -25,6 +25,9 @@ public partial class MainForm : Form
         // Oyun motoru bir şey değiştiğinde haber verir, form da etiketleri günceller.
         _game.ScoreChanged += (s, e) => UpdateInfoLabels();
         _game.StateChanged += (s, e) => UpdateInfoLabels();
+
+        // Pencere kapanınca resimler bellekten bırakılır.
+        FormClosed += (s, e) => _renderer.Dispose();
     }
 
     private void MainForm_Load(object? sender, EventArgs e)
