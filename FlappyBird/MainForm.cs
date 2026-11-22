@@ -14,6 +14,10 @@ public partial class MainForm : Form
 
     private readonly GameEngine _game = new GameEngine();
     private readonly GameRenderer _renderer = new GameRenderer();
+    private readonly HighScoreStore _highScore = new HighScoreStore();
+
+    /// <summary>Son biten oyunda rekor kırıldı mı? (Game Over ekranında gösterilir)</summary>
+    private bool _isNewRecord;
 
     /// <summary>İki Tick arasında geçen gerçek süreyi ölçer.</summary>
     private readonly Stopwatch _stopwatch = new Stopwatch();
@@ -24,7 +28,7 @@ public partial class MainForm : Form
 
         // Oyun motoru bir şey değiştiğinde haber verir, form da etiketleri günceller.
         _game.ScoreChanged += (s, e) => UpdateInfoLabels();
-        _game.StateChanged += (s, e) => UpdateInfoLabels();
+        _game.StateChanged += Game_StateChanged;
 
         // Pencere kapanınca resimler bellekten bırakılır.
         FormClosed += (s, e) => _renderer.Dispose();
@@ -32,18 +36,51 @@ public partial class MainForm : Form
 
     private void MainForm_Load(object? sender, EventArgs e)
     {
+        try
+        {
+            _highScore.Load();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Rekor dosyası okunamadı: " + ex.Message, "Hata",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
         UpdateInfoLabels();
         _stopwatch.Start();
         gameTimer.Start();
         gamePanel.Focus();
     }
 
+    /// <summary>Oyun bittiğinde skor rekordan büyükse dosyaya kaydedilir.</summary>
+    private void Game_StateChanged(object? sender, EventArgs e)
+    {
+        if (_game.State == GameState.GameOver)
+        {
+            try
+            {
+                _isNewRecord = _highScore.Save(_game.Score);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Rekor kaydedilemedi: " + ex.Message, "Hata",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        else
+        {
+            _isNewRecord = false;
+        }
+
+        UpdateInfoLabels();
+    }
+
     /// <summary>Üst bilgi çubuğundaki skor, hız ve durum yazılarını oyundaki değerlerle eşitler.</summary>
     private void UpdateInfoLabels()
     {
-        lblScore.Text = $"Skor: {_game.Score}";
+        lblScore.Text = $"Skor: {_game.Score}  Rekor: {_highScore.BestScore}";
         lblSpeed.Text = $"Hız: {_game.Speed:0}";
-        lblSpeed.Left = lblScore.Right + 16;
+        lblSpeed.Left = lblScore.Right + 12;
 
         switch (_game.State)
         {
@@ -61,7 +98,7 @@ public partial class MainForm : Form
                 break;
         }
 
-        lblState.Left = lblSpeed.Right + 16;
+        lblState.Left = lblSpeed.Right + 12;
     }
 
     /// <summary>Oyunu baştan başlatır (Yeni Oyun butonu ve R / Enter tuşu).</summary>
@@ -95,7 +132,7 @@ public partial class MainForm : Form
         // Ekran ölçeği (DPI) farklıysa çizimi panel boyutuna göre büyüt/küçült.
         e.Graphics.ScaleTransform(gamePanel.ClientSize.Width / (float)GameEngine.FieldWidth,
                                   gamePanel.ClientSize.Height / (float)GameEngine.FieldHeight);
-        _renderer.Draw(e.Graphics, _game);
+        _renderer.Draw(e.Graphics, _game, _highScore.BestScore, _isNewRecord);
     }
 
     /// <summary>

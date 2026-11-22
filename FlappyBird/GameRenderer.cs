@@ -53,7 +53,7 @@ namespace FlappyBird
             }
         }
 
-        public void Draw(Graphics g, GameEngine game)
+        public void Draw(Graphics g, GameEngine game, int bestScore, bool isNewRecord)
         {
             // Küçük piksel çizimler büyütülünce bulanıklaşmasın.
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
@@ -73,7 +73,7 @@ namespace FlappyBird
             if (game.State == GameState.Ready)
                 DrawCenteredText(g, "Başlamak için SPACE / ↑ tuşuna bas", _messageFont, 200f);
             else if (game.State == GameState.GameOver)
-                DrawGameOver(g, game);
+                DrawGameOver(g, game, bestScore, isNewRecord);
         }
 
         private void DrawBackground(Graphics g)
@@ -134,9 +134,9 @@ namespace FlappyBird
         }
 
         /// <summary>Oyun bitince ekranın ortasına yarı saydam bir bilgi kutusu çizer.</summary>
-        private void DrawGameOver(Graphics g, GameEngine game)
+        private void DrawGameOver(Graphics g, GameEngine game, int bestScore, bool isNewRecord)
         {
-            var box = new RectangleF(60f, 190f, GameEngine.FieldWidth - 120f, 190f);
+            var box = new RectangleF(60f, 190f, GameEngine.FieldWidth - 120f, 210f);
 
             using (var background = new SolidBrush(Color.FromArgb(190, 30, 30, 40)))
                 g.FillRectangle(background, box);
@@ -144,8 +144,12 @@ namespace FlappyBird
                 g.DrawRectangle(border, box.X, box.Y, box.Width, box.Height);
 
             DrawCenteredText(g, "GAME OVER", _scoreFont, box.Y + 15f);
-            DrawCenteredText(g, $"Skor: {game.Score}", _messageFont, box.Y + 85f);
-            DrawCenteredText(g, "Yeniden: R / Enter ya da Yeni Oyun", _smallFont, box.Y + 135f);
+            DrawCenteredText(g, $"Skor: {game.Score}    Rekor: {bestScore}", _messageFont, box.Y + 85f);
+
+            if (isNewRecord)
+                DrawCenteredText(g, "YENİ REKOR!", _messageFont, box.Y + 118f);
+
+            DrawCenteredText(g, "Yeniden: R / Enter ya da Yeni Oyun", _smallFont, box.Y + 160f);
         }
 
         /// <summary>Metni yatayda ortalar; okunabilmesi için arkasına koyu gölge çizer.</summary>
