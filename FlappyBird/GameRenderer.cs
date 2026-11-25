@@ -69,6 +69,7 @@ namespace FlappyBird
             DrawBird(g, game.Bird);
 
             DrawCenteredText(g, game.Score.ToString(), _scoreFont, 30f);
+            DrawCenteredText(g, $"Seviye {game.Level}", _smallFont, 95f);
 
             if (game.State == GameState.Ready)
                 DrawCenteredText(g, "Başlamak için SPACE / ↑ tuşuna bas", _messageFont, 200f);

@@ -25,6 +25,11 @@ namespace FlappyBird
         /// <summary>Oyun başladığında boruların sola kayma hızı (piksel/saniye).</summary>
         public const float BaseSpeed = 160f;
 
+        // Seviye ayarları: her 5 skorda bir seviye atlanır ve borular hızlanır.
+        private const int PointsPerLevel = 5;
+        private const float SpeedIncrease = 20f;    // Her seviyede eklenen hız
+        private const float MaxSpeed = 300f;        // Hız bundan fazla artmaz
+
         private readonly Random _random = new Random();
         private readonly List<PipePair> _pipes = new List<PipePair>();
 
@@ -39,6 +44,9 @@ namespace FlappyBird
 
         /// <summary>Boruların ve zeminin anlık kayma hızı (piksel/saniye).</summary>
         public float Speed { get; private set; }
+
+        /// <summary>Şu anki seviye: 0-4 skor = 1. seviye, 5-9 skor = 2. seviye, ...</summary>
+        public int Level => Score / PointsPerLevel + 1;
 
         /// <summary>Zemin desenini kaydırmak için kullanılan değer (yalnızca görsel).</summary>
         public float GroundOffset { get; private set; }
@@ -136,6 +144,11 @@ namespace FlappyBird
                 {
                     pipe.MarkPassed();
                     Score++;
+
+                    // Yeni seviyeye geçildiyse borular hızlanır.
+                    if (Score % PointsPerLevel == 0)
+                        Speed = Math.Min(Speed + SpeedIncrease, MaxSpeed);
+
                     ScoreChanged?.Invoke(this, EventArgs.Empty);
                 }
             }
