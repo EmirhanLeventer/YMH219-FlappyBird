@@ -111,8 +111,9 @@ namespace FlappyBird
                 return;
             }
 
-            for (float x = -offset; x < GameEngine.FieldWidth; x += GameEngine.GroundTileWidth)
-                g.DrawImage(_groundImage, x, GameEngine.GroundY, GameEngine.GroundTileWidth, GameEngine.GroundHeight);
+            // Parçalar tam sayı piksellere çizilir; yoksa aralarında ince çizgiler görünür.
+            for (int x = -(int)offset; x < GameEngine.FieldWidth; x += (int)GameEngine.GroundTileWidth)
+                g.DrawImage(_groundImage, x, (int)GameEngine.GroundY, (int)GameEngine.GroundTileWidth, GameEngine.GroundHeight);
         }
 
         /// <summary>Kuşu çizer. Hıza göre burnunu yukarı/aşağı eğer.</summary>
